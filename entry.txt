@@ -1,0 +1,16 @@
+// Keeps the first record per id from a JSON array on stdin, then writes the
+// survivors to stdout sorted by ascending numeric id, every field intact.
+const fs = require('node:fs');
+
+const records = JSON.parse(fs.readFileSync(0, 'utf8'));
+
+// One pass: a later duplicate never overwrites the record already indexed.
+const firstById = new Map();
+for (const record of records) {
+  if (!firstById.has(record.id)) firstById.set(record.id, record);
+}
+
+// Subtracting ids sorts them as numbers, so negatives and big ids stay correct.
+const cleaned = [...firstById.values()].sort((a, b) => a.id - b.id);
+
+process.stdout.write(JSON.stringify(cleaned));
